@@ -1,0 +1,87 @@
+name: pickc_driver_app
+description: "PickC Driver App - Flutter"
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # State Management
+  flutter_bloc: ^9.1.1
+  equatable: ^2.0.5
+
+  # Navigation
+  go_router: ^17.2.0
+
+  # Maps
+  google_maps_flutter: ^2.9.0
+  flutter_polyline_points: ^3.1.0
+
+  # HTTP
+  dio: ^5.7.0
+
+  # Storage
+  shared_preferences: ^2.3.2
+  flutter_secure_storage: ^10.0.0
+
+  # Location
+  geolocator: ^14.0.2
+
+  # Real-time tracking
+  signalr_netcore: ^1.3.5
+
+  # UI helpers
+  cached_network_image: ^3.4.1
+  shimmer: ^3.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  bloc_test: ^10.0.0
+  flutter_launcher_icons: ^0.14.3
+  flutter_native_splash: ^2.4.3
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/images/driver_icon.png"
+  min_sdk_android: 21
+  adaptive_icon_background: "#000000"
+  adaptive_icon_foreground: "assets/images/driver_icon.png"
+
+flutter_native_splash:
+  color: "#000000"
+  background_image: assets/images/splash.png
+  background_image_dark: assets/images/splash.png
+  color_dark: "#000000"
+  fullscreen: true
+  android: true
+  ios: false
+  android_12:
+    image: assets/images/splash.png
+    icon_background_color: "#000000"
+    image_dark: assets/images/splash.png
+    icon_background_color_dark: "#000000"
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/fonts/
+    - assets/images/
+
+  fonts:
+    - family: RosemaryRoman
+      fonts:
+        - asset: assets/fonts/rosemary_roman.ttf
+    - family: Angelina
+      fonts:
+        - asset: assets/fonts/angelina.ttf

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'core/bloc/language/language_cubit.dart';
+import 'core/bloc/language/language_state.dart';
 import 'core/network/api_client.dart';
 import 'core/repositories/lookup_repository.dart';
 import 'core/services/signalr_service.dart';
@@ -36,47 +38,63 @@ class PickCDriverApp extends StatelessWidget {
     final lookupRepository = LookupRepository(apiClient: apiClient);
     final signalRService = SignalRService();
 
-    return MultiRepositoryProvider(
-      providers: [
-        RepositoryProvider.value(value: storageService),
-        RepositoryProvider.value(value: authRepository),
-        RepositoryProvider.value(value: driverRepository),
-        RepositoryProvider.value(value: bookingRepository),
-        RepositoryProvider.value(value: tripRepository),
-        RepositoryProvider.value(value: accountsRepository),
-        RepositoryProvider.value(value: billingRepository),
-        RepositoryProvider.value(value: lookupRepository),
-      ],
-      child: MultiBlocProvider(
+    return BlocProvider(
+      create: (_) => LanguageCubit()..loadSaved(),
+      child: MultiRepositoryProvider(
         providers: [
-          BlocProvider(
-            create: (_) => AuthBloc(authRepository: authRepository)
-              ..add(const AuthCheckRequested()),
-          ),
-          BlocProvider(
-            create: (_) => HomeBloc(
-              driverRepository: driverRepository,
-              bookingRepository: bookingRepository,
-              storageService: storageService,
-            ),
-          ),
-          BlocProvider(
-            create: (_) =>
-                BookingBloc(bookingRepository: bookingRepository),
-          ),
-          BlocProvider(
-            create: (_) => TripBloc(
-              tripRepository: tripRepository,
-              signalR: signalRService,
-              storageService: storageService,
-            ),
-          ),
+          RepositoryProvider.value(value: storageService),
+          RepositoryProvider.value(value: authRepository),
+          RepositoryProvider.value(value: driverRepository),
+          RepositoryProvider.value(value: bookingRepository),
+          RepositoryProvider.value(value: tripRepository),
+          RepositoryProvider.value(value: accountsRepository),
+          RepositoryProvider.value(value: billingRepository),
+          RepositoryProvider.value(value: lookupRepository),
         ],
-        child: MaterialApp.router(
-          title: 'PickC Driver',
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.darkTheme,
-          routerConfig: appRouter,
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) => AuthBloc(authRepository: authRepository)
+                ..add(const AuthCheckRequested()),
+            ),
+            BlocProvider(
+              create: (_) => HomeBloc(
+                driverRepository: driverRepository,
+                bookingRepository: bookingRepository,
+                storageService: storageService,
+              ),
+            ),
+            BlocProvider(
+              create: (_) =>
+                  BookingBloc(bookingRepository: bookingRepository),
+            ),
+            BlocProvider(
+              create: (_) => TripBloc(
+                tripRepository: tripRepository,
+                signalR: signalRService,
+                storageService: storageService,
+              ),
+            ),
+          ],
+          // BlocBuilder on LanguageCubit rebuilds MaterialApp with the new
+          // locale — this triggers a full widget tree rebuild, so every .tr
+          // call across the entire app instantly reflects the new language.
+          child: BlocBuilder<LanguageCubit, LanguageState>(
+            builder: (context, langState) {
+              return MaterialApp.router(
+                title: 'PickC Driver',
+                debugShowCheckedModeBanner: false,
+                theme: AppTheme.darkTheme,
+                routerConfig: appRouter,
+                locale: langState.locale,
+                supportedLocales: const [
+                  Locale('en', 'US'),
+                  Locale('hi', 'IN'),
+                  Locale('te', 'IN'),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

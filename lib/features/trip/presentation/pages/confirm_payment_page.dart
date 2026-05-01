@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/bloc/language/language_cubit.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/l10n/app_translations.dart';
 import '../../../../core/utils/app_router.dart';
 import '../../../../core/widgets/pickc_app_bar.dart';
 import '../../../../core/widgets/pickc_button.dart';
@@ -41,9 +44,10 @@ class _ConfirmPaymentPageState extends State<ConfirmPaymentPage> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<LanguageCubit>();
     return Scaffold(
       backgroundColor: AppColors.bgPrimary,
-      appBar: const PickCAppBar(title: AppStrings.tripSummary),
+      appBar: PickCAppBar(title: AppStrings.tripSummary),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -51,45 +55,45 @@ class _ConfirmPaymentPageState extends State<ConfirmPaymentPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Trip Summary Card
-              const PickCCard(
+              PickCCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Trip Summary',
-                      style: TextStyle(
+                      AppStrings.tripSummary.tr,
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    SizedBox(height: 16),
+                    const SizedBox(height: 16),
                     PickCInfoRow(
-                      label: 'Distance',
+                      label: AppStrings.distance.tr,
                       value: '12.5 km',
                       icon: Icons.straighten_outlined,
                     ),
-                    Divider(height: 12, color: AppColors.divider),
+                    const Divider(height: 12, color: AppColors.divider),
                     PickCInfoRow(
-                      label: 'Duration',
+                      label: AppStrings.duration.tr,
                       value: '45 min',
                       icon: Icons.timer_outlined,
                     ),
-                    Divider(height: 12, color: AppColors.divider),
+                    const Divider(height: 12, color: AppColors.divider),
                     PickCInfoRow(
-                      label: 'Cargo',
+                      label: AppStrings.cargo.tr,
                       value: 'Electronics',
                       icon: Icons.inventory_2_outlined,
                     ),
-                    Divider(height: 12, color: AppColors.divider),
+                    const Divider(height: 12, color: AppColors.divider),
                     PickCInfoRow(
-                      label: 'From',
+                      label: AppStrings.from.tr,
                       value: 'Mahalaxmi, Mumbai',
                       icon: Icons.radio_button_checked,
                     ),
-                    Divider(height: 12, color: AppColors.divider),
+                    const Divider(height: 12, color: AppColors.divider),
                     PickCInfoRow(
-                      label: 'To',
+                      label: AppStrings.to.tr,
                       value: 'Andheri West, Mumbai',
                       icon: Icons.location_on_outlined,
                     ),
@@ -101,9 +105,9 @@ class _ConfirmPaymentPageState extends State<ConfirmPaymentPage> {
               PickCCard(
                 backgroundColor: AppColors.accentYellow.withValues(alpha: 0.08),
                 borderColor: AppColors.accentYellow.withValues(alpha: 0.3),
-                child: const Row(
+                child: Row(
                   children: [
-                    Text(
+                    const Text(
                       AppStrings.rupeeSymbol,
                       style: TextStyle(
                         fontSize: 28,
@@ -111,8 +115,8 @@ class _ConfirmPaymentPageState extends State<ConfirmPaymentPage> {
                         color: AppColors.accentYellow,
                       ),
                     ),
-                    SizedBox(width: 4),
-                    Text(
+                    const SizedBox(width: 4),
+                    const Text(
                       '850',
                       style: TextStyle(
                         fontSize: 36,
@@ -120,10 +124,10 @@ class _ConfirmPaymentPageState extends State<ConfirmPaymentPage> {
                         color: AppColors.accentYellow,
                       ),
                     ),
-                    Spacer(),
+                    const Spacer(),
                     Text(
-                      AppStrings.amount,
-                      style: TextStyle(
+                      AppStrings.amount.tr,
+                      style: const TextStyle(
                         fontSize: 13,
                         color: AppColors.textSecondary,
                       ),
@@ -137,9 +141,9 @@ class _ConfirmPaymentPageState extends State<ConfirmPaymentPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      AppStrings.paymentType,
-                      style: TextStyle(
+                    Text(
+                      AppStrings.paymentType.tr,
+                      style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: AppColors.textPrimary,
@@ -154,7 +158,7 @@ class _ConfirmPaymentPageState extends State<ConfirmPaymentPage> {
               ),
               const SizedBox(height: 32),
               PickCButton(
-                label: AppStrings.confirmPayment,
+                label: AppStrings.confirmPayment.tr,
                 onPressed: _onConfirm,
                 isLoading: _isLoading,
               ),
@@ -198,7 +202,7 @@ class _ConfirmPaymentPageState extends State<ConfirmPaymentPage> {
             ),
             const SizedBox(width: 12),
             Text(
-              type,
+              type.tr,
               style: const TextStyle(
                 fontSize: 14,
                 color: AppColors.textPrimary,

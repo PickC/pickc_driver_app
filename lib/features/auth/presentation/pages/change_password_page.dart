@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/bloc/language/language_cubit.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/l10n/app_translations.dart';
 import '../../../../core/widgets/pickc_app_bar.dart';
 import '../../../../core/widgets/pickc_button.dart';
 import '../../../../core/widgets/pickc_text_field.dart';
@@ -37,7 +39,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
     final driverId = state is HomeLoaded ? state.profile.driverID : null;
     if (driverId == null || driverId.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Driver ID not available. Please re-login.')),
+        SnackBar(content: Text(AppStrings.driverIdNotAvailable.tr)),
       );
       return;
     }
@@ -50,7 +52,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
           );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Password changed successfully')),
+          SnackBar(content: Text(AppStrings.passwordChanged.tr)),
         );
         context.pop();
       }
@@ -67,9 +69,10 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<LanguageCubit>();
     return Scaffold(
       backgroundColor: AppColors.bgPrimary,
-      appBar: const PickCAppBar(title: AppStrings.changePassword),
+      appBar: PickCAppBar(title: AppStrings.changePassword),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -79,36 +82,36 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
               children: [
                 const SizedBox(height: 32),
                 PickCTextField(
-                  label: AppStrings.newPassword,
-                  hint: 'Enter new password',
+                  label: AppStrings.newPassword.tr,
+                  hint: AppStrings.enterNewPassword.tr,
                   controller: _newPwController,
                   isPassword: true,
                   prefixIcon: Icons.lock_outline,
                   textInputAction: TextInputAction.next,
                   validator: (v) {
-                    if (v == null || v.isEmpty) return 'New password is required';
-                    if (v.length < 6) return 'Minimum 6 characters';
+                    if (v == null || v.isEmpty) return AppStrings.passwordRequired.tr;
+                    if (v.length < 6) return AppStrings.passwordTooShort.tr;
                     return null;
                   },
                 ),
                 const SizedBox(height: 20),
                 PickCTextField(
-                  label: AppStrings.confirmPassword,
-                  hint: 'Confirm new password',
+                  label: AppStrings.confirmPassword.tr,
+                  hint: AppStrings.enterConfirmPassword.tr,
                   controller: _confirmPwController,
                   isPassword: true,
                   prefixIcon: Icons.lock_outline,
                   textInputAction: TextInputAction.done,
                   onSubmitted: (_) => _onChangePassword(),
                   validator: (v) {
-                    if (v == null || v.isEmpty) return 'Please confirm password';
-                    if (v != _newPwController.text) return 'Passwords do not match';
+                    if (v == null || v.isEmpty) return AppStrings.passwordRequired.tr;
+                    if (v != _newPwController.text) return AppStrings.passwordsDontMatch.tr;
                     return null;
                   },
                 ),
                 const SizedBox(height: 40),
                 PickCButton(
-                  label: AppStrings.changePassword,
+                  label: AppStrings.changePassword.tr,
                   onPressed: _onChangePassword,
                   isLoading: _isLoading,
                 ),

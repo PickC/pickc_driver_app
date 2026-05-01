@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/bloc/language/language_cubit.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/l10n/app_translations.dart';
 import '../../../../core/utils/app_router.dart';
 import '../../../../core/widgets/pickc_app_bar.dart';
 import '../../../../core/widgets/pickc_button.dart';
@@ -16,6 +18,7 @@ class ProfilePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<LanguageCubit>();
     return BlocBuilder<HomeBloc, HomeState>(
       builder: (context, state) {
         final profile =
@@ -23,7 +26,7 @@ class ProfilePage extends StatelessWidget {
 
         return Scaffold(
           backgroundColor: AppColors.bgPrimary,
-          appBar: const PickCAppBar(title: AppStrings.myProfile),
+          appBar: PickCAppBar(title: AppStrings.myProfile),
           body: SafeArea(
             child: profile == null
                 ? const Center(
@@ -278,7 +281,7 @@ class _ProfileBody extends StatelessWidget {
 
           // ── Actions ──────────────────────────────────────────────────────
           PickCButton(
-            label: AppStrings.changePassword,
+            label: AppStrings.changePassword.tr,
             onPressed: () => context.push(AppRoutes.changePassword),
             variant: PickCButtonVariant.secondary,
             icon: Icons.lock_outline,

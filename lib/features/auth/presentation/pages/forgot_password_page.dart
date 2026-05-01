@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/bloc/language/language_cubit.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/l10n/app_translations.dart';
 import '../../../../core/utils/app_router.dart';
 import '../../../../core/widgets/pickc_app_bar.dart';
 import '../../../../core/widgets/pickc_button.dart';
@@ -38,9 +41,10 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<LanguageCubit>();
     return Scaffold(
       backgroundColor: AppColors.bgPrimary,
-      appBar: const PickCAppBar(title: AppStrings.forgotPassword),
+      appBar: PickCAppBar(title: AppStrings.forgotPassword),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -56,25 +60,25 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                   size: 48,
                 ),
                 const SizedBox(height: 16),
-                const Text(
-                  'Reset Password',
-                  style: TextStyle(
+                Text(
+                  AppStrings.resetPassword.tr,
+                  style: const TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Enter your registered mobile number to receive an OTP.',
-                  style: TextStyle(
+                Text(
+                  AppStrings.resetPasswordDescription.tr,
+                  style: const TextStyle(
                     fontSize: 14,
                     color: AppColors.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 40),
                 PickCTextField(
-                  label: AppStrings.mobileNumber,
+                  label: AppStrings.mobileNumber.tr,
                   hint: '+91 00000 00000',
                   controller: _mobileController,
                   keyboardType: TextInputType.phone,
@@ -82,14 +86,14 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                   textInputAction: TextInputAction.done,
                   onSubmitted: (_) => _onSendOtp(),
                   validator: (v) {
-                    if (v == null || v.trim().isEmpty) return 'Mobile number is required';
-                    if (v.trim().length < 10) return 'Enter a valid mobile number';
+                    if (v == null || v.trim().isEmpty) return AppStrings.passwordRequired.tr;
+                    if (v.trim().length < 10) return AppStrings.mobileNumber.tr;
                     return null;
                   },
                 ),
                 const SizedBox(height: 32),
                 PickCButton(
-                  label: AppStrings.sendOtp,
+                  label: AppStrings.sendOtp.tr,
                   onPressed: _onSendOtp,
                   isLoading: _isLoading,
                 ),

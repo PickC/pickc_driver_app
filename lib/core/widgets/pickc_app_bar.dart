@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_strings.dart';
+import '../l10n/app_translations.dart';
 
 class PickCAppBar extends StatelessWidget implements PreferredSizeWidget {
   const PickCAppBar({
@@ -50,9 +51,9 @@ class PickCAppBar extends StatelessWidget implements PreferredSizeWidget {
           ),
         ),
         const SizedBox(width: 8),
-        const Text(
-          AppStrings.appName,
-          style: TextStyle(
+        Text(
+          AppStrings.appName.tr,
+          style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
             color: AppColors.accentYellow,
@@ -65,7 +66,7 @@ class PickCAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget? _buildTitle() {
     if (title == null) return null;
     return Text(
-      title!,
+      title!.tr,
       style: const TextStyle(
         fontSize: 18,
         fontWeight: FontWeight.w600,

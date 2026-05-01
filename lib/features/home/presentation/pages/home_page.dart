@@ -4,9 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import '../../../../core/bloc/language/language_cubit.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/constants/map_constants.dart';
+import '../../../../core/l10n/app_translations.dart';
 import '../../../../core/services/storage_service.dart';
 import '../../../../core/utils/app_router.dart';
 import '../../../../core/utils/map_service.dart';
@@ -173,9 +175,9 @@ class _HomePageState extends State<HomePage> {
   Future<void> _goOffDuty() async {
     final confirmed = await showPickCConfirmDialog(
       context: context,
-      title: 'Go Off Duty?',
-      message: 'You will stop receiving new bookings.',
-      confirmLabel: 'GO OFFLINE',
+      title: AppStrings.goOffDuty.tr,
+      message: AppStrings.goOffDutyConfirmMessage.tr,
+      confirmLabel: AppStrings.goOffline.tr,
     );
     if (confirmed == true && mounted) {
       context.read<HomeBloc>().add(const HomeToggleDutyStatus(isOnDuty: false));
@@ -210,6 +212,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<LanguageCubit>();
     return BlocListener<HomeBloc, HomeState>(
       listener: (context, state) {
         if (state is HomeLoaded && state.nearbyBookings.isNotEmpty) {
@@ -226,7 +229,7 @@ class _HomePageState extends State<HomePage> {
           final isOnDuty = state is HomeLoaded ? state.isOnDuty : true;
           final driverName = state is HomeLoaded
               ? state.profile.driverName
-              : AppStrings.appName;
+              : AppStrings.appName.tr;
 
           return Scaffold(
             backgroundColor: AppColors.bgPrimary,
@@ -284,9 +287,9 @@ class _HomePageState extends State<HomePage> {
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            AppStrings.appName,
-            style: TextStyle(
+          Text(
+            AppStrings.appName.tr,
+            style: const TextStyle(
               fontSize: 16,
               color: AppColors.accentYellow,
               fontWeight: FontWeight.bold,
@@ -373,23 +376,22 @@ class _HomePageState extends State<HomePage> {
                 size: 40,
               ),
               const SizedBox(height: 12),
-              const Text(
-                AppStrings.youAreOffDuty,
-                style: TextStyle(
+              Text(
+                AppStrings.youAreOffDuty.tr,
+                style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
-                AppStrings.offDutyMessage,
-                style:
-                    TextStyle(fontSize: 13, color: AppColors.textSecondary),
+              Text(
+                AppStrings.offDutyMessage.tr,
+                style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 20),
-              PickCButton(label: AppStrings.goOnline, onPressed: _goOnDuty),
+              PickCButton(label: AppStrings.goOnline.tr, onPressed: _goOnDuty),
             ],
           ),
         ),
@@ -405,21 +407,21 @@ class _HomePageState extends State<HomePage> {
         if (i == 1) context.push(AppRoutes.accounts);
         if (i == 2) context.push(AppRoutes.profile);
       },
-      items: const [
+      items: [
         BottomNavigationBarItem(
-          icon: Icon(Icons.home_outlined),
-          activeIcon: Icon(Icons.home),
-          label: AppStrings.home,
+          icon: const Icon(Icons.home_outlined),
+          activeIcon: const Icon(Icons.home),
+          label: AppStrings.home.tr,
         ),
         BottomNavigationBarItem(
-          icon: Icon(Icons.receipt_long_outlined),
-          activeIcon: Icon(Icons.receipt_long),
-          label: AppStrings.trips,
+          icon: const Icon(Icons.receipt_long_outlined),
+          activeIcon: const Icon(Icons.receipt_long),
+          label: AppStrings.trips.tr,
         ),
         BottomNavigationBarItem(
-          icon: Icon(Icons.person_outline),
-          activeIcon: Icon(Icons.person),
-          label: AppStrings.profile,
+          icon: const Icon(Icons.person_outline),
+          activeIcon: const Icon(Icons.person),
+          label: AppStrings.profile.tr,
         ),
       ],
     );

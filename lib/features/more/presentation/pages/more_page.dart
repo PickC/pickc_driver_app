@@ -3,7 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/l10n/app_translations.dart';
 import '../../../../core/utils/app_router.dart';
+import '../../../../core/widgets/language_picker.dart';
 import '../../../../core/widgets/pickc_bottom_sheet.dart';
 import '../../../auth/data/repositories/auth_repository.dart';
 import '../../../home/presentation/bloc/home_bloc.dart';
@@ -93,12 +95,12 @@ class MorePage extends StatelessWidget {
                     children: [
                       _MenuItem(
                         icon: Icons.home_outlined,
-                        label: AppStrings.home,
+                        label: AppStrings.home.tr,
                         onTap: () => context.go(AppRoutes.home),
                       ),
                       _MenuItem(
                         icon: Icons.person_outline,
-                        label: AppStrings.profile,
+                        label: AppStrings.profile.tr,
                         onTap: () {
                           context.pop();
                           context.push(AppRoutes.profile);
@@ -106,7 +108,7 @@ class MorePage extends StatelessWidget {
                       ),
                       _MenuItem(
                         icon: Icons.account_balance_wallet_outlined,
-                        label: AppStrings.accounts,
+                        label: AppStrings.accounts.tr,
                         onTap: () {
                           context.pop();
                           context.push(AppRoutes.accounts);
@@ -114,28 +116,28 @@ class MorePage extends StatelessWidget {
                       ),
                       _MenuItem(
                         icon: Icons.card_giftcard_outlined,
-                        label: AppStrings.referEarn,
+                        label: AppStrings.referEarn.tr,
                         onTap: () {},
                       ),
                       _MenuItem(
                         icon: Icons.local_offer_outlined,
-                        label: AppStrings.promos,
+                        label: AppStrings.promos.tr,
                         onTap: () {},
                       ),
                       _MenuItem(
                         icon: Icons.language_outlined,
-                        label: AppStrings.language,
-                        onTap: () {},
+                        label: AppStrings.language.tr,
+                        onTap: () => showLanguagePicker(context),
                       ),
                       _MenuItem(
                         icon: Icons.headset_mic_outlined,
-                        label: AppStrings.contactUs,
+                        label: AppStrings.contactUs.tr,
                         onTap: () {},
                       ),
                       const Divider(color: AppColors.divider, height: 24),
                       _MenuItem(
                         icon: Icons.lock_outline,
-                        label: AppStrings.changePassword,
+                        label: AppStrings.changePassword.tr,
                         onTap: () {
                           context.pop();
                           context.push(AppRoutes.changePassword);
@@ -143,15 +145,15 @@ class MorePage extends StatelessWidget {
                       ),
                       _MenuItem(
                         icon: Icons.logout,
-                        label: AppStrings.logout,
+                        label: AppStrings.logout.tr,
                         iconColor: AppColors.accentRed,
                         labelColor: AppColors.accentRed,
                         onTap: () async {
                           final confirmed = await showPickCConfirmDialog(
                             context: context,
-                            title: 'Logout',
-                            message: 'Are you sure you want to logout?',
-                            confirmLabel: 'Logout',
+                            title: AppStrings.logout.tr,
+                            message: AppStrings.logoutConfirm.tr,
+                            confirmLabel: AppStrings.logout.tr,
                             isDanger: true,
                           );
                           if (confirmed == true && context.mounted) {
@@ -197,11 +199,7 @@ class _MenuItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: Icon(
-        icon,
-        color: iconColor ?? AppColors.textSecondary,
-        size: 22,
-      ),
+      leading: Icon(icon, color: iconColor ?? AppColors.textSecondary, size: 22),
       title: Text(
         label,
         style: TextStyle(
@@ -210,13 +208,11 @@ class _MenuItem extends StatelessWidget {
           color: labelColor ?? AppColors.textPrimary,
         ),
       ),
-      trailing: Icon(
-        Icons.chevron_right,
-        color: iconColor ?? AppColors.textSecondary,
-        size: 20,
-      ),
+      trailing: Icon(Icons.chevron_right,
+          color: iconColor ?? AppColors.textSecondary, size: 20),
       onTap: onTap,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 2),
+      contentPadding:
+          const EdgeInsets.symmetric(horizontal: 24, vertical: 2),
     );
   }
 }

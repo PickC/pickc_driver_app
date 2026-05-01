@@ -4,9 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import '../../../../core/bloc/language/language_cubit.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/constants/map_constants.dart';
+import '../../../../core/l10n/app_translations.dart';
 import '../../../../core/utils/app_router.dart';
 import '../../../../core/utils/map_service.dart';
 import '../../../../core/widgets/pickc_app_bar.dart';
@@ -264,10 +266,10 @@ class _ActiveTripPageState extends State<ActiveTripPage> {
 
   String get _buttonLabel {
     switch (_tripPhase) {
-      case TripPhase.headingToPickup: return AppStrings.reachedPickup;
-      case TripPhase.atPickup:        return AppStrings.startTrip;
-      case TripPhase.tripStarted:     return AppStrings.reachedDestination;
-      case TripPhase.atDestination:   return AppStrings.endTrip;
+      case TripPhase.headingToPickup: return AppStrings.reachedPickup.tr;
+      case TripPhase.atPickup:        return AppStrings.startTrip.tr;
+      case TripPhase.tripStarted:     return AppStrings.reachedDestination.tr;
+      case TripPhase.atDestination:   return AppStrings.endTrip.tr;
     }
   }
 
@@ -291,10 +293,10 @@ class _ActiveTripPageState extends State<ActiveTripPage> {
 
   String get _appBarTitle {
     switch (_tripPhase) {
-      case TripPhase.headingToPickup: return 'Heading to Pickup';
-      case TripPhase.atPickup:        return 'At Pickup Location';
-      case TripPhase.tripStarted:     return 'Trip in Progress';
-      case TripPhase.atDestination:   return 'At Destination';
+      case TripPhase.headingToPickup: return AppStrings.headingToPickup;
+      case TripPhase.atPickup:        return AppStrings.atPickupLocation;
+      case TripPhase.tripStarted:     return AppStrings.tripInProgress;
+      case TripPhase.atDestination:   return AppStrings.atDestinationTitle;
     }
   }
 
@@ -309,6 +311,7 @@ class _ActiveTripPageState extends State<ActiveTripPage> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<LanguageCubit>();
     return BlocListener<TripBloc, TripState>(
       listener: (context, state) {
         if (state is TripActive) {
@@ -465,10 +468,10 @@ class _TripPhaseChip extends StatelessWidget {
 
   String get label {
     switch (phase) {
-      case TripPhase.headingToPickup: return '● En Route to Pickup';
-      case TripPhase.atPickup:        return '● At Pickup';
-      case TripPhase.tripStarted:     return '● Trip Started';
-      case TripPhase.atDestination:   return '● At Destination';
+      case TripPhase.headingToPickup: return '● ${AppStrings.enRouteToPickup.tr}';
+      case TripPhase.atPickup:        return '● ${AppStrings.atPickupChip.tr}';
+      case TripPhase.tripStarted:     return '● ${AppStrings.tripStartedChip.tr}';
+      case TripPhase.atDestination:   return '● ${AppStrings.atDestinationChip.tr}';
     }
   }
 

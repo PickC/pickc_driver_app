@@ -3,8 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/l10n/app_translations.dart';
 import '../../../../core/utils/app_router.dart';
 import '../../../../core/utils/map_service.dart';
+import '../../../../core/widgets/language_picker.dart';
 import '../../../../core/widgets/pickc_button.dart';
 import '../../../../core/widgets/pickc_text_field.dart';
 import '../bloc/auth_bloc.dart';
@@ -33,15 +35,12 @@ class _LoginPageState extends State<LoginPage> {
   Future<void> _onSignIn() async {
     if (!_formKey.currentState!.validate()) return;
 
-    // Get current location to record with login
     double? lat, lng;
     try {
       final position = await MapService.getCurrentPosition();
       lat = position?.latitude;
       lng = position?.longitude;
-    } catch (_) {
-      // Location unavailable — proceed with login without coordinates
-    }
+    } catch (_) {}
 
     if (!mounted) return;
     context.read<AuthBloc>().add(
@@ -106,57 +105,58 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const Text(
-                        AppStrings.appName,
-                        style: TextStyle(
+                      Text(
+                        AppStrings.appName.tr,
+                        style: const TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
                           color: AppColors.accentYellow,
                         ),
                       ),
                       const SizedBox(height: 4),
-                      const Text(
-                        AppStrings.signIn,
-                        style: TextStyle(
+                      Text(
+                        AppStrings.signIn.tr,
+                        style: const TextStyle(
                           fontSize: 14,
                           color: AppColors.textSecondary,
                         ),
                       ),
                       const SizedBox(height: 48),
                       PickCTextField(
-                        label: AppStrings.driverId,
-                        hint: 'Enter your driver ID',
+                        label: AppStrings.driverId.tr,
+                        hint: AppStrings.enterDriverId.tr,
                         controller: _driverIdController,
                         prefixIcon: Icons.badge_outlined,
                         textInputAction: TextInputAction.next,
                         validator: (v) => (v == null || v.trim().isEmpty)
-                            ? 'Driver ID is required'
+                            ? AppStrings.driverIdRequired.tr
                             : null,
                       ),
                       const SizedBox(height: 20),
                       PickCTextField(
-                        label: AppStrings.password,
-                        hint: 'Enter your password',
+                        label: AppStrings.password.tr,
+                        hint: AppStrings.enterPassword.tr,
                         controller: _passwordController,
                         isPassword: true,
                         prefixIcon: Icons.lock_outline,
                         textInputAction: TextInputAction.done,
                         onSubmitted: (_) => _onSignIn(),
-                        validator: (v) =>
-                            (v == null || v.isEmpty) ? 'Password is required' : null,
+                        validator: (v) => (v == null || v.isEmpty)
+                            ? AppStrings.passwordRequired.tr
+                            : null,
                       ),
                       const SizedBox(height: 32),
                       PickCButton(
-                        label: AppStrings.signIn,
+                        label: AppStrings.signIn.tr,
                         onPressed: _onSignIn,
                         isLoading: state is AuthLoading,
                       ),
                       const SizedBox(height: 20),
                       GestureDetector(
                         onTap: () => context.push(AppRoutes.forgotPassword),
-                        child: const Text(
-                          AppStrings.forgotPassword,
-                          style: TextStyle(
+                        child: Text(
+                          AppStrings.forgotPassword.tr,
+                          style: const TextStyle(
                             fontSize: 14,
                             color: AppColors.accentYellow,
                             fontWeight: FontWeight.w500,
@@ -164,6 +164,23 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                       ),
                       const SizedBox(height: 40),
+                      // ── Language selector ──────────────────────────────
+                      TextButton.icon(
+                        onPressed: () => showLanguagePicker(context),
+                        icon: const Icon(
+                          Icons.language,
+                          color: AppColors.textSecondary,
+                          size: 18,
+                        ),
+                        label: Text(
+                          AppStrings.chooseLanguage.tr,
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
                     ],
                   ),
                 ),

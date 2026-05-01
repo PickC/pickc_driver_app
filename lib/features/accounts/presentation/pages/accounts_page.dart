@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/bloc/language/language_cubit.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/l10n/app_translations.dart';
 import '../../../../core/services/storage_service.dart';
 import '../../../../core/widgets/pickc_app_bar.dart';
 import '../../../../core/widgets/pickc_card.dart';
@@ -18,7 +20,13 @@ class AccountsPage extends StatefulWidget {
 class _AccountsPageState extends State<AccountsPage> {
   // 0=All, 1=Cash(1100), 2=Online(1102), 3=Credit(1101)
   int _selectedFilter = 0;
-  final List<String> _filters = ['All', 'Cash', 'Online', 'Credit'];
+
+  List<String> get _filters => [
+        AppStrings.all.tr,
+        AppStrings.cash.tr,
+        AppStrings.online.tr,
+        AppStrings.credit.tr,
+      ];
 
   List<DriverInvoice> _allInvoices = [];
   DriverSummary? _summary;
@@ -70,6 +78,7 @@ class _AccountsPageState extends State<AccountsPage> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<LanguageCubit>();
     return Scaffold(
       backgroundColor: AppColors.bgPrimary,
       appBar: PickCAppBar(
@@ -138,9 +147,9 @@ class _AccountsPageState extends State<AccountsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    AppStrings.thisMonth,
-                    style: TextStyle(
+                  Text(
+                    AppStrings.thisMonth.tr,
+                    style: const TextStyle(
                         fontSize: 12, color: AppColors.textSecondary),
                   ),
                   const SizedBox(height: 4),
@@ -186,9 +195,9 @@ class _AccountsPageState extends State<AccountsPage> {
                       color: AppColors.textPrimary,
                     ),
                   ),
-                  const Text(
-                    AppStrings.trips,
-                    style: TextStyle(
+                  Text(
+                    AppStrings.trips.tr,
+                    style: const TextStyle(
                         fontSize: 11, color: AppColors.textSecondary),
                   ),
                 ],

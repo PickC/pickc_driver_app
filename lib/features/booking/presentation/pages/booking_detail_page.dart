@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/bloc/language/language_cubit.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/l10n/app_translations.dart';
 import '../../../../core/services/storage_service.dart';
 import '../../../../core/utils/app_router.dart';
 import '../../../../core/widgets/pickc_app_bar.dart';
@@ -47,9 +49,10 @@ class BookingDetailPage extends StatelessWidget {
       child: BlocBuilder<BookingBloc, BookingState>(
         builder: (context, state) {
           final isLoading = state is BookingLoading;
+          context.watch<LanguageCubit>();
           return Scaffold(
             backgroundColor: AppColors.bgPrimary,
-            appBar: const PickCAppBar(title: AppStrings.bookingDetails),
+            appBar: PickCAppBar(title: AppStrings.bookingDetails),
             body: SafeArea(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(20),
@@ -85,7 +88,7 @@ class BookingDetailPage extends StatelessWidget {
                           _LocationRow(
                             icon: Icons.radio_button_checked,
                             iconColor: AppColors.accentGreen,
-                            label: AppStrings.from,
+                            label: AppStrings.from.tr,
                             address: b?.locationFrom ?? '—',
                           ),
                           const Padding(
@@ -102,7 +105,7 @@ class BookingDetailPage extends StatelessWidget {
                           _LocationRow(
                             icon: Icons.location_on,
                             iconColor: AppColors.accentRed,
-                            label: AppStrings.to,
+                            label: AppStrings.to.tr,
                             address: b?.locationTo ?? '—',
                           ),
                         ],
@@ -194,7 +197,7 @@ class BookingDetailPage extends StatelessWidget {
                       ),
                     ] else ...[
                       PickCButton(
-                        label: AppStrings.navigateToPickup,
+                        label: AppStrings.navigateToPickup.tr,
                         onPressed: () =>
                             context.go(AppRoutes.activeTrip, extra: {'booking': b}),
                         icon: Icons.navigation_outlined,

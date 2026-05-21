@@ -16,6 +16,7 @@ import '../../../../core/widgets/duty_status_pill.dart';
 import '../../../../core/widgets/pickc_bottom_sheet.dart';
 import '../../../../core/widgets/pickc_button.dart';
 import '../../../booking/data/models/booking.dart';
+import '../../../driver/data/models/driver_profile.dart';
 import '../bloc/home_bloc.dart';
 import '../bloc/home_event.dart';
 import '../bloc/home_state.dart';
@@ -83,14 +84,17 @@ class _HomePageState extends State<HomePage> {
       if (msg == 'deniedForever') {
         _showLocationSettingsDialog();
       } else {
+        final display = (e is TimeoutException)
+            ? 'Could not get GPS location. Tap RETRY when outdoors.'
+            : msg;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(msg),
+            content: Text(display),
             action: SnackBarAction(
               label: 'RETRY',
               onPressed: _initLocation,
             ),
-            duration: const Duration(seconds: 6),
+            duration: const Duration(seconds: 8),
           ),
         );
       }
@@ -230,10 +234,13 @@ class _HomePageState extends State<HomePage> {
           final driverName = state is HomeLoaded
               ? state.profile.driverName
               : AppStrings.appName.tr;
+          final vehicleInfo = state is HomeLoaded
+              ? _vehicleSubtitle(state.profile)
+              : null;
 
           return Scaffold(
             backgroundColor: AppColors.bgPrimary,
-            appBar: _buildAppBar(driverName, isOnDuty),
+            appBar: _buildAppBar(driverName, isOnDuty, vehicleInfo),
             body: Stack(
               children: [
                 _buildMap(),
@@ -276,16 +283,34 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  PreferredSizeWidget _buildAppBar(String driverName, bool isOnDuty) {
+  String? _vehicleSubtitle(DriverProfile profile) {
+    final parts = <String>[];
+    if (profile.vehicleNo.isNotEmpty) parts.add(profile.vehicleNo);
+    final group = profile.vehicleGroupName;
+    final type = profile.vehicleTypeName;
+    if (group != null || type != null) {
+      final detail = [
+        if (group != null && group.isNotEmpty) group,
+        if (type != null && type.isNotEmpty) type,
+      ].join(' - ');
+      if (detail.isNotEmpty) parts.add(detail);
+    }
+    return parts.isEmpty ? null : parts.join(' | ');
+  }
+
+  PreferredSizeWidget _buildAppBar(
+      String driverName, bool isOnDuty, String? vehicleInfo) {
     return AppBar(
       backgroundColor: AppColors.bgPrimary,
       elevation: 0,
+      toolbarHeight: vehicleInfo != null ? 64 : kToolbarHeight,
       leading: IconButton(
         icon: const Icon(Icons.menu, color: AppColors.textPrimary),
         onPressed: () => context.push(AppRoutes.more),
       ),
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             AppStrings.appName.tr,
@@ -303,6 +328,15 @@ class _HomePageState extends State<HomePage> {
               fontWeight: FontWeight.w400,
             ),
           ),
+          if (vehicleInfo != null)
+            Text(
+              vehicleInfo,
+              style: TextStyle(
+                fontSize: 10,
+                color: AppColors.accentYellow.withValues(alpha: 0.65),
+                fontWeight: FontWeight.w500,
+              ),
+            ),
         ],
       ),
       actions: [

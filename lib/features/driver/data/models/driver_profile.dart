@@ -17,7 +17,10 @@ class DriverProfile {
   final String? aadharCardNo;
   final String? nationality;
   final String? vehicleRCNo;
-  final int? vehicleType; // 1300=Open, 1301=Closed
+  final int? vehicleType;       // 1300=Open, 1301=Closed
+  final String? vehicleTypeName; // "Open" or "Closed"
+  final int? vehicleGroup;       // 1000=Mini, 1001=Small, 1002=Medium, 1003=Large
+  final String? vehicleGroupName; // "Mini", "Small", "Medium", "Large"
 
   const DriverProfile({
     required this.driverID,
@@ -39,6 +42,9 @@ class DriverProfile {
     this.nationality,
     this.vehicleRCNo,
     this.vehicleType,
+    this.vehicleTypeName,
+    this.vehicleGroup,
+    this.vehicleGroupName,
   });
 
   factory DriverProfile.fromJson(Map<String, dynamic> json) => DriverProfile(
@@ -63,5 +69,8 @@ class DriverProfile {
         nationality: json['nationality'] as String?,
         vehicleRCNo: json['vehicleRCNo'] as String?,
         vehicleType: (json['vehicleType'] as num?)?.toInt(),
+        vehicleTypeName: json['vehicleTypeName'] as String?,
+        vehicleGroup: (json['vehicleGroup'] as num?)?.toInt(),
+        vehicleGroupName: json['vehicleGroupName'] as String?,
       );
 }

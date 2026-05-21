@@ -157,6 +157,24 @@ class _ProfileBody extends StatelessWidget {
                   value: profile.vehicleNo,
                   icon: Icons.local_shipping_outlined,
                 ),
+                if (profile.vehicleTypeName != null &&
+                    profile.vehicleTypeName!.isNotEmpty) ...[
+                  const Divider(height: 16, color: AppColors.divider),
+                  _InfoRow(
+                    label: 'Vehicle Type',
+                    value: profile.vehicleTypeName!,
+                    icon: Icons.category_outlined,
+                  ),
+                ],
+                if (profile.vehicleGroupName != null &&
+                    profile.vehicleGroupName!.isNotEmpty) ...[
+                  const Divider(height: 16, color: AppColors.divider),
+                  _InfoRow(
+                    label: 'Vehicle Group',
+                    value: profile.vehicleGroupName!,
+                    icon: Icons.local_shipping_outlined,
+                  ),
+                ],
                 if (profile.licenseNo != null &&
                     profile.licenseNo!.isNotEmpty) ...[
                   const Divider(height: 16, color: AppColors.divider),

@@ -52,3 +52,10 @@ class BookingCompleted extends BookingEvent {
   @override
   List<Object?> get props => [bookingNo];
 }
+
+class BookingCancelledExternally extends BookingEvent {
+  final String bookingNo;
+  const BookingCancelledExternally({required this.bookingNo});
+  @override
+  List<Object?> get props => [bookingNo];
+}

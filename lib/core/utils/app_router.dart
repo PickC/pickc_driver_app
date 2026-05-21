@@ -73,7 +73,8 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) {
         final extra = state.extra as Map<String, dynamic>?;
         final booking = extra?['booking'] as Booking?;
-        return ActiveTripPage(booking: booking);
+        final otp = extra?['otp'] as String?;
+        return ActiveTripPage(booking: booking, otp: otp);
       },
     ),
     GoRoute(

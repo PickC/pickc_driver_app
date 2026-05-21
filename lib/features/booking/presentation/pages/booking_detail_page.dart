@@ -35,7 +35,7 @@ class BookingDetailPage extends StatelessWidget {
           );
           if (state.message == 'Booking confirmed') {
             context.go(AppRoutes.activeTrip,
-                extra: {'booking': booking});
+                extra: {'booking': booking, 'otp': state.otp});
           }
         } else if (state is BookingActionFailure) {
           ScaffoldMessenger.of(context).showSnackBar(

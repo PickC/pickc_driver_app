@@ -16,9 +16,10 @@ class BookingLoading extends BookingState {
 
 class BookingActionSuccess extends BookingState {
   final String message;
-  const BookingActionSuccess({required this.message});
+  final String? otp;
+  const BookingActionSuccess({required this.message, this.otp});
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [message, otp];
 }
 
 class BookingActionFailure extends BookingState {
@@ -26,4 +27,11 @@ class BookingActionFailure extends BookingState {
   const BookingActionFailure({required this.message});
   @override
   List<Object?> get props => [message];
+}
+
+class BookingCancelledByCustomer extends BookingState {
+  final String bookingNo;
+  const BookingCancelledByCustomer({required this.bookingNo});
+  @override
+  List<Object?> get props => [bookingNo];
 }

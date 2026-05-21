@@ -5,6 +5,7 @@ import 'core/bloc/language/language_cubit.dart';
 import 'core/bloc/language/language_state.dart';
 import 'core/network/api_client.dart';
 import 'core/repositories/lookup_repository.dart';
+import 'core/services/booking_signalr_service.dart';
 import 'core/services/signalr_service.dart';
 import 'core/services/storage_service.dart';
 import 'core/theme/app_theme.dart';
@@ -38,6 +39,7 @@ class PickCDriverApp extends StatelessWidget {
     final billingRepository = BillingRepository(apiClient: apiClient);
     final lookupRepository = LookupRepository(apiClient: apiClient);
     final signalRService = SignalRService();
+    final bookingSignalRService = BookingSignalRService();
 
     return BlocProvider(
       create: (_) => LanguageCubit()..loadSaved(),
@@ -51,6 +53,7 @@ class PickCDriverApp extends StatelessWidget {
           RepositoryProvider.value(value: accountsRepository),
           RepositoryProvider.value(value: billingRepository),
           RepositoryProvider.value(value: lookupRepository),
+          RepositoryProvider.value(value: bookingSignalRService),
         ],
         child: MultiBlocProvider(
           providers: [
@@ -66,8 +69,10 @@ class PickCDriverApp extends StatelessWidget {
               ),
             ),
             BlocProvider(
-              create: (_) =>
-                  BookingBloc(bookingRepository: bookingRepository),
+              create: (_) => BookingBloc(
+                bookingRepository: bookingRepository,
+                signalRService: bookingSignalRService,
+              ),
             ),
             BlocProvider(
               create: (_) => TripBloc(

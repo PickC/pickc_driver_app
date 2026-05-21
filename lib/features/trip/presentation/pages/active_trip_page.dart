@@ -9,11 +9,14 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/constants/map_constants.dart';
 import '../../../../core/l10n/app_translations.dart';
+import '../../../../core/services/booking_signalr_service.dart';
 import '../../../../core/utils/app_router.dart';
 import '../../../../core/utils/map_service.dart';
 import '../../../../core/widgets/pickc_app_bar.dart';
 import '../../../../core/widgets/pickc_card.dart';
 import '../../../booking/data/models/booking.dart';
+import '../../../booking/presentation/bloc/booking_bloc.dart';
+import '../../../booking/presentation/bloc/booking_state.dart';
 import '../../data/models/trip.dart';
 import '../bloc/trip_bloc.dart';
 import '../bloc/trip_event.dart';
@@ -27,10 +30,13 @@ const _pickupLatLng = LatLng(19.0178, 72.8478); // Mahalaxmi, Mumbai
 const _dropLatLng = LatLng(19.1197, 72.8468);   // Andheri West, Mumbai
 
 class ActiveTripPage extends StatefulWidget {
-  const ActiveTripPage({super.key, this.booking});
+  const ActiveTripPage({super.key, this.booking, this.otp});
 
   /// Booking passed from BookingDetailPage after acceptance.
   final Booking? booking;
+
+  /// OTP received from the confirm response — shown to driver at pickup.
+  final String? otp;
 
   @override
   State<ActiveTripPage> createState() => _ActiveTripPageState();
@@ -262,6 +268,36 @@ class _ActiveTripPageState extends State<ActiveTripPage> {
     );
   }
 
+  void _showCancellationDialog(String bookingNo) {
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => AlertDialog(
+        backgroundColor: AppColors.bgCard,
+        title: const Text(
+          'Booking Cancelled',
+          style: TextStyle(color: AppColors.textPrimary),
+        ),
+        content: Text(
+          'Booking #$bookingNo was cancelled by the customer.',
+          style: const TextStyle(color: AppColors.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+              context.go(AppRoutes.home);
+            },
+            child: const Text(
+              'OK',
+              style: TextStyle(color: AppColors.accentYellow),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   // ── Labels ────────────────────────────────────────────────────────────────
 
   String get _buttonLabel {
@@ -312,21 +348,32 @@ class _ActiveTripPageState extends State<ActiveTripPage> {
   @override
   Widget build(BuildContext context) {
     context.watch<LanguageCubit>();
-    return BlocListener<TripBloc, TripState>(
-      listener: (context, state) {
-        if (state is TripActive) {
-          // Capture server-assigned tripId for EndTripRequest
-          _tripId = state.trip.tripID;
-        } else if (state is TripNone) {
-          // Trip ended on server — navigate to payment
-          _navigateToConfirmPayment();
-        } else if (state is TripError) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(state.message),
-            backgroundColor: Colors.red,
-          ));
-        }
-      },
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<TripBloc, TripState>(
+          listener: (context, state) {
+            if (state is TripActive) {
+              _tripId = state.trip.tripID;
+            } else if (state is TripNone) {
+              // Disconnect booking SignalR when trip ends
+              context.read<BookingSignalRService>().disconnect();
+              _navigateToConfirmPayment();
+            } else if (state is TripError) {
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                content: Text(state.message),
+                backgroundColor: Colors.red,
+              ));
+            }
+          },
+        ),
+        BlocListener<BookingBloc, BookingState>(
+          listener: (context, state) {
+            if (state is BookingCancelledByCustomer) {
+              _showCancellationDialog(state.bookingNo);
+            }
+          },
+        ),
+      ],
       child: Scaffold(
         backgroundColor: AppColors.bgPrimary,
         appBar: PickCAppBar(title: _appBarTitle),
@@ -391,6 +438,37 @@ class _ActiveTripPageState extends State<ActiveTripPage> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  // OTP card — shown while heading to or at pickup
+                  if (widget.otp != null &&
+                      _tripPhase.index <= TripPhase.atPickup.index) ...[
+                    PickCCard(
+                      margin: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 10),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'OTP',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: AppColors.textSecondary,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          Text(
+                            widget.otp!,
+                            style: const TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.accentYellow,
+                              letterSpacing: 6,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                   PickCCard(
                     margin: EdgeInsets.zero,
                     padding: const EdgeInsets.symmetric(

@@ -53,13 +53,18 @@ class BookingRepository {
     }
   }
 
-  /// Accept / confirm a booking
-  Future<void> confirmBooking(BookingConfirmRequest request) async {
+  /// Accept / confirm a booking. Returns the OTP from the response body.
+  Future<String?> confirmBooking(BookingConfirmRequest request) async {
     try {
-      await _apiClient.dio.put(
+      final response = await _apiClient.dio.put(
         'booking/bookings/confirm',
         data: request.toJson(),
       );
+      final data = response.data;
+      if (data is Map<String, dynamic>) {
+        return data['otp'] as String?;
+      }
+      return null;
     } on DioException catch (e) {
       throw _message(e, 'Could not confirm booking');
     }

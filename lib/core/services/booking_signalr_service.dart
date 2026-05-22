@@ -1,11 +1,17 @@
 import 'dart:async';
 import 'package:signalr_netcore/signalr_client.dart';
+import 'storage_service.dart';
 
 /// Manages the SignalR connection to the PickC BookingHub.
 /// Used after a driver accepts a booking — listens for customer cancellations.
 class BookingSignalRService {
   static const _hubUrl =
       'https://pickcapi-atgcb7d4afccanav.centralindia-01.azurewebsites.net/hubs/booking';
+
+  final StorageService _storageService;
+
+  BookingSignalRService({required StorageService storageService})
+      : _storageService = storageService;
 
   HubConnection? _hub;
   bool _isConnected = false;
@@ -26,7 +32,11 @@ class BookingSignalRService {
     _hub = HubConnectionBuilder()
         .withUrl(
           _hubUrl,
-          options: HttpConnectionOptions(requestTimeout: 30000),
+          options: HttpConnectionOptions(
+            accessTokenFactory: () async =>
+                await _storageService.getAccessToken() ?? '',
+            requestTimeout: 30000,
+          ),
         )
         .withAutomaticReconnect(retryDelays: [0, 2000, 5000, 10000, 30000])
         .build();

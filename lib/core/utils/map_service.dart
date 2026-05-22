@@ -29,13 +29,21 @@ class MapService {
       throw 'deniedForever'; // special sentinel — caller opens settings
     }
 
-    return Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.high,
-        distanceFilter: 10,
-        timeLimit: Duration(seconds: 15),
-      ),
-    );
+    try {
+      return await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 20),
+        ),
+      );
+    } on TimeoutException {
+      // High-accuracy GPS timed out (weak signal / indoors) — fall back to medium
+      return Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.medium,
+        ),
+      );
+    }
   }
 
   /// Check permission status without requesting.
@@ -45,13 +53,14 @@ class MapService {
         permission == LocationPermission.whileInUse;
   }
 
-  /// Stream of position updates for live tracking.
+  /// Stream of position updates for live tracking (~3 s cadence on Android).
   static Stream<Position> positionStream() {
     return Geolocator.getPositionStream(
-      locationSettings: const LocationSettings(
+      locationSettings: AndroidSettings(
         accuracy: LocationAccuracy.high,
-        distanceFilter: 10,
-        timeLimit: Duration(seconds: 10),
+        distanceFilter: 5,
+        intervalDuration: const Duration(seconds: 3),
+        // No timeLimit — prevents stream closing when driver is stationary
       ),
     );
   }

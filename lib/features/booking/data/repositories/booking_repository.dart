@@ -23,7 +23,7 @@ class BookingRepository {
   Future<List<Booking>> getNearbyBookings({
     required double lat,
     required double lng,
-    int range = 15,
+    int range = 10,
   }) async {
     try {
       final response = await _apiClient.dio.get(

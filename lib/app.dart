@@ -38,8 +38,9 @@ class PickCDriverApp extends StatelessWidget {
     final accountsRepository = AccountsRepository(apiClient: apiClient);
     final billingRepository = BillingRepository(apiClient: apiClient);
     final lookupRepository = LookupRepository(apiClient: apiClient);
-    final signalRService = SignalRService();
-    final bookingSignalRService = BookingSignalRService();
+    final signalRService = SignalRService(storageService: storageService);
+    final bookingSignalRService =
+        BookingSignalRService(storageService: storageService);
 
     return BlocProvider(
       create: (_) => LanguageCubit()..loadSaved(),

@@ -1,11 +1,17 @@
 import 'dart:math';
 import 'package:signalr_netcore/signalr_client.dart';
+import 'storage_service.dart';
 
 /// Manages the SignalR connection to the PickC TripHub.
 /// Used by the driver app to push live GPS location to watching customers.
 class SignalRService {
   static const _hubUrl =
       'https://pickcapi-atgcb7d4afccanav.centralindia-01.azurewebsites.net/hubs/trip';
+
+  final StorageService _storageService;
+
+  SignalRService({required StorageService storageService})
+      : _storageService = storageService;
 
   HubConnection? _hub;
   bool _isConnected = false;
@@ -21,8 +27,8 @@ class SignalRService {
         .withUrl(
           _hubUrl,
           options: HttpConnectionOptions(
-            // SignalR will try WebSockets first, fall back to LongPolling
-            // automatically — no configuration needed here
+            accessTokenFactory: () async =>
+                await _storageService.getAccessToken() ?? '',
             requestTimeout: 30000,
           ),
         )

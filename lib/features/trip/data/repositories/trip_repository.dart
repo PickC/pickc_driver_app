@@ -36,8 +36,11 @@ class TripRepository {
     try {
       final response =
           await _apiClient.dio.post('trip/trips', data: request.toJson());
-      final data = response.data as Map<String, dynamic>;
-      return data['tripId'] as String? ?? '';
+      if (response.data is Map<String, dynamic>) {
+        final data = response.data as Map<String, dynamic>;
+        return data['tripId'] as String? ?? data['tripID'] as String? ?? '';
+      }
+      return '';
     } on DioException catch (e) {
       throw _message(e, 'Failed to start trip');
     }
@@ -74,8 +77,13 @@ class TripRepository {
 
   String _message(DioException e, String fallback) {
     final data = e.response?.data;
-    if (data is Map<String, dynamic> && data['message'] != null) {
-      return data['message'] as String;
+    if (data is Map<String, dynamic>) {
+      if (data['message'] != null) return data['message'] as String;
+      if (data['title'] != null) return data['title'] as String;
+      if (data['error'] != null) return data['error'] as String;
+    }
+    if (e.message != null && e.message!.isNotEmpty) {
+      return e.message!;
     }
     return fallback;
   }

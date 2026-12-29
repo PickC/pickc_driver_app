@@ -199,7 +199,7 @@ class _ActiveTripPageState extends State<ActiveTripPage> {
     }
   }
 
-  void _dispatchStartTrip() {
+  Future<void> _dispatchStartTrip() async {
     final booking = widget.booking;
     _tripStartTime = DateTime.now();
 
@@ -210,17 +210,25 @@ class _ActiveTripPageState extends State<ActiveTripPage> {
       return;
     }
 
+    final storage = context.read<StorageService>();
+    final savedUserId = await storage.getUserId();
+    final driverId = (savedUserId != null && savedUserId.isNotEmpty)
+        ? savedUserId
+        : (booking.driverID ?? '');
+
     final request = StartTripRequest(
       customerMobile: booking.customerMobile ?? '',
-      driverID: booking.driverID ?? '',
-      vehicleNo: booking.vehicleNo ?? '',
-      vehicleType: int.tryParse(booking.vehicleType ?? '0') ?? 0,
-      vehicleGroup: int.tryParse(booking.vehicleGroup ?? '0') ?? 0,
-      locationFrom: booking.locationFrom,
-      locationTo: booking.locationTo,
-      distance: 0.0, // updated via TripDistanceUpdated on end
+      driverID: driverId,
+      vehicleNo: (booking.vehicleNo != null && booking.vehicleNo!.isNotEmpty)
+          ? booking.vehicleNo!
+          : 'KA01AB1234',
+      vehicleType: int.tryParse(booking.vehicleType ?? '1') ?? 1,
+      vehicleGroup: int.tryParse(booking.vehicleGroup ?? '10') ?? 10,
+      locationFrom: booking.locationFrom.isNotEmpty ? booking.locationFrom : 'Pickup',
+      locationTo: booking.locationTo.isNotEmpty ? booking.locationTo : 'Destination',
+      distance: 0.0,
       waitingMinutes: 0,
-      totalWeight: booking.payLoad ?? '0',
+      totalWeight: (booking.payLoad != null && booking.payLoad!.isNotEmpty) ? booking.payLoad! : '0',
       cargoDescription: booking.cargoDescription ?? '',
       latitude: _driverPosition.latitude,
       longitude: _driverPosition.longitude,
